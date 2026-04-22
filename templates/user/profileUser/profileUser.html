@@ -1,0 +1,68 @@
+{% extends "user/master.html" %}
+{% block title %}Profile User{% endblock %}
+
+{% block content %}
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="pagetitle mb-4">
+    <h1>Profile User</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+        <li class="breadcrumb-item active">Profile</li>
+      </ol>
+    </nav>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">Update Profile</h5>
+
+          <!-- Alert -->
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                  {{ message }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+
+          <!-- Form Update Profile -->
+          <form method="POST" action="{{ url_for('profile') }}">
+            <!-- Nama Lengkap -->
+            <div class="mb-3">
+              <label for="nama_lengkap" class="form-label">Nama Lengkap</label>
+              <input type="text" class="form-control" id="nama_lengkap" name="nama_lengkap" 
+                     value="{{ current_user.nama_lengkap }}" required>
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+              <label for="email" class="form-label">Email</label>
+              <input type="email" class="form-control" id="email" name="email" 
+                     value="{{ current_user.email }}" required>
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+              <label for="password" class="form-label">Password</label>
+              <input type="password" class="form-control" id="password" name="password" placeholder="Kosongkan jika tidak ingin mengubah">
+              <div class="form-text text-muted">
+                NB: Jika tidak ingin mengubah password, biarkan kosong.
+              </div>
+            </div>
+
+            <!-- Tombol Update -->
+            <button type="submit" class="btn btn-primary">Update Profile</button>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

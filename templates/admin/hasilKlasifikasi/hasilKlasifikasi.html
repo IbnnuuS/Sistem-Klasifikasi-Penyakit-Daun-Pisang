@@ -1,0 +1,167 @@
+{% extends "admin/masterAdmin.html" %}
+{% block title %}Hasil Klasifikasi{% endblock %}
+
+{% block content %}
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="pagetitle mb-4">
+    <h1>Data Hasil Klasifikasi</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">Dashboard</a></li>
+        <li class="breadcrumb-item active">Hasil Klasifikasi</li>
+      </ol>
+    </nav>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <!-- Filter -->
+      <form method="GET" action="{{ url_for('admin_hasil_klasifikasi') }}" class="row g-3 mb-3 align-items-end">
+        <!-- Show entries -->
+        <div class="col-md-2">
+          <label class="form-label">Tampilkan</label>
+          <select class="form-select" name="per_page" onchange="this.form.submit()">
+            {% for option in [10, 50, 100, 200] %}
+              <option value="{{ option }}" {% if per_page == option %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Filter Bulan -->
+        <div class="col-md-3">
+          <label class="form-label">Bulan</label>
+          <select class="form-select" name="bulan" onchange="this.form.submit()">
+            <option value="">Semua</option>
+            {% for b in range(1,13) %}
+              <option value="{{ b }}" {% if bulan == b %}selected{% endif %}>
+                {{ ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"][b-1] }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Filter Tahun -->
+        <div class="col-md-3">
+          <label class="form-label">Tahun</label>
+          <select class="form-select" name="tahun" onchange="this.form.submit()">
+            <option value="">Semua</option>
+            {% for t in tahun_list %}
+              <option value="{{ t }}" {% if tahun == t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Search Nama -->
+        <div class="col-md-4">
+          <label class="form-label">Cari Nama User</label>
+          <div class="input-group">
+            <input type="text" class="form-control" name="search" placeholder="Masukkan nama/username"
+                   value="{{ search if search else '' }}">
+            <button type="submit" class="btn btn-primary">Cari</button>
+          </div>
+        </div>
+      </form>
+      <!-- End Filter -->
+
+      <!-- Default Table -->
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Nama User</th>
+            <th scope="col">Tanggal Klasifikasi</th>
+            <th scope="col" class="text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if data.items %}
+            {% for item in data.items %}
+            <tr>
+              <th scope="row">{{ loop.index + (data.page-1) * data.per_page }}</th>
+              <td>{{ item.user.nama_lengkap }}</td>
+              <td>{{ item.tgl_klasifikasi.strftime("%d-%m-%Y %H:%M") }}</td>
+              <td class="text-center">
+                <!-- Tombol Lihat Modal -->
+                <button type="button" class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#modalLihat{{ item.id }}">
+                  Lihat
+                </button>
+
+                <!-- Tombol Hapus -->
+                <form method="POST" action="{{ url_for('admin_hapus_klasifikasi', id=item.id) }}"
+                      style="display:inline;" 
+                      onsubmit="return confirm('Yakin ingin menghapus data ini?');">
+                  <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                </form>
+              </td>
+            </tr>
+
+            <!-- Modal Lihat -->
+<div class="modal fade" id="modalLihat{{ item.id }}" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Detail Klasifikasi</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body row">
+        <!-- Gambar -->
+        <div class="col-md-6 text-center mb-3 mb-md-0">
+          <img src="{{ url_for('static', filename='uploads/' ~ item.gambar) }}" 
+               alt="Gambar Hasil" class="img-fluid rounded shadow-sm">
+        </div>
+        <!-- Detail -->
+        <div class="col-md-6">
+          <h4 class="pt-md-0 pt-4 text-center">Hasil Klasifikasi</h4>
+          <div class="text-start w-100">
+            <p><strong>Nama User:</strong> {{ item.user.nama_lengkap }}</p>
+            <p><strong>Kelas:</strong> {{ item.hasil }}</p>
+            <p><strong>Akurasi:</strong> {{ "%.2f"|format(item.probabilitas) }}%</p>
+            <p><strong>Tanggal:</strong> {{ item.tgl_klasifikasi.strftime("%d-%m-%Y %H:%M") }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- End Modal -->
+
+
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="4" class="text-center text-muted">Belum ada hasil klasifikasi.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+      <!-- End Default Table -->
+
+      <!-- Pagination -->
+      {% if data.pages > 1 %}
+      <nav aria-label="Page navigation example" style="padding-top:30px;">
+        <ul class="pagination justify-content-center">
+          <li class="page-item {% if not data.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('admin_hasil_klasifikasi', page=data.prev_num, per_page=per_page, bulan=bulan, tahun=tahun, search=search) }}">Previous</a>
+          </li>
+          {% for page_num in data.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+          {% if page_num %}
+            <li class="page-item {% if data.page == page_num %}active{% endif %}">
+              <a class="page-link" href="{{ url_for('admin_hasil_klasifikasi', page=page_num, per_page=per_page, bulan=bulan, tahun=tahun, search=search) }}">{{ page_num }}</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+          {% endif %}
+          {% endfor %}
+          <li class="page-item {% if not data.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('admin_hasil_klasifikasi', page=data.next_num, per_page=per_page, bulan=bulan, tahun=tahun, search=search) }}">Next</a>
+          </li>
+        </ul>
+      </nav>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

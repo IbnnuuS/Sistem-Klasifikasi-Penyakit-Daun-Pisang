@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id" class="light-style customizer-hide" dir="ltr" data-theme="theme-default"
+    data-assets-path="{{ url_for('static', filename='assets/') }}" data-template="vertical-menu-template-free">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+
+    <title>LeafCheck</title>
+
+    <meta name="description" content="" />
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='assets/img/favicon/favicon.ico') }}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/fonts/boxicons.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/css/core.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/css/theme-default.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/demo.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/css/pages/page-auth.css') }}" />
+    <script src="{{ url_for('static', filename='assets/vendor/js/helpers.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/js/config.js') }}"></script>
+</head>
+
+<body>
+    <!-- Content -->
+    <div class="container-xxl">
+        <div class="authentication-wrapper authentication-basic container-p-y">
+            <div class="authentication-inner">
+                <!-- Register Card -->
+                <div class="card">
+                    <div class="card-body">
+                        <!-- Logo -->
+                        <div class="app-brand justify-content-center">
+                            <a href="{{ url_for('login') }}" class="app-brand-link gap-2">
+                                <!-- <span class="app-brand-logo demo">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/d/d9/Logo_Kabupaten_Malang_-_Seal_of_Malang_Regency.svg"
+                                        alt="" style="height: 100px;">
+                                </span>
+                                <span class="app-brand-logo demo">
+                                    <img src="https://javasatu.com/wp-content/uploads/2024/02/malang-makmur.png"
+                                        alt="" style="height: 50px;">
+                                </span> -->
+                            </a>
+                        </div>
+                        <div class="d-flex justify-content-center">
+                            <span class="app-brand-text demo text-body fw-bolder" style="text-transform: capitalize;">
+                                LeafCheck
+                            </span>
+                        </div>
+                        <!-- /Logo -->
+                        <hr class="mb-4" />
+                        <h4 class="mb-2">Register 🚀</h4>
+
+                        <!-- Flash Message -->
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                          {% if messages %}
+                            {% for category, message in messages %}
+                              <div class="alert alert-{{ category }}">{{ message }}</div>
+                            {% endfor %}
+                          {% endif %}
+                        {% endwith %}
+
+                        <form id="formAuthentication" class="mb-3" method="POST" action="{{ url_for('register') }}">
+                            <div class="mb-3">
+                                <label for="nama_lengkap" class="form-label">Nama Lengkap</label>
+                                <input type="text" class="form-control" id="nama_lengkap" name="nama_lengkap"
+                                    placeholder="Masukkan Nama Lengkap" required autofocus />
+                            </div>
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" name="email"
+                                    placeholder="Masukkan Email Anda" required />
+                            </div>
+                            <div class="mb-3 form-password-toggle">
+                                <label class="form-label" for="password">Password</label>
+                                <div class="input-group input-group-merge">
+                                    <input type="password" id="password" class="form-control" name="password"
+                                        placeholder="Masukkan Password Anda" required />
+                                    <span class="input-group-text cursor-pointer"><i class="bx bx-hide"></i></span>
+                                </div>
+                            </div>
+                            <div class="mb-3 form-password-toggle">
+                                <label class="form-label" for="password_confirmation">Konfirmasi Password</label>
+                                <div class="input-group input-group-merge">
+                                    <input type="password" id="password_confirmation" class="form-control"
+                                        name="password_confirmation" placeholder="Masukkan Konfirmasi Password Anda" required />
+                                    <span class="input-group-text cursor-pointer"><i class="bx bx-hide"></i></span>
+                                </div>
+                            </div>
+                            <!-- <div class="mb-3 form-check">
+                                <input class="form-check-input" type="checkbox" id="terms-conditions" name="terms" required />
+                                <label class="form-check-label" for="terms-conditions">
+                                    Saya setuju dengan
+                                </label>
+                                <a href="javascript:void(0);" data-bs-toggle="offcanvas"
+                                    data-bs-target="#offcanvasEnd" aria-controls="offcanvasEnd">privacy policy &
+                                    terms</a>
+                            </div> -->
+                            <button class="btn btn-primary d-grid w-100">Sign up</button>
+                        </form>
+
+                        <p class="text-center">
+                            <span>Sudah ada akun?</span>
+                            <a href="{{ url_for('login') }}">
+                                <span>Sign in</span>
+                            </a>
+                        </p>
+
+                        <!-- Offcanvas End -->
+                        <!-- <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasEnd"
+                            aria-labelledby="offcanvasEndLabel">
+                            <div class="offcanvas-header">
+                                <h5 id="offcanvasEndLabel" class="offcanvas-title">Privacy Policy & Terms</h5>
+                                <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"
+                                    aria-label="Close"></button>
+                            </div>
+                            <div class="offcanvas-body my-auto mx-0 flex-grow-0">
+                                <h6>Privacy Policy</h6>
+                                <p>Dengan menggunakan layanan ini, Anda setuju untuk mematuhi syarat dan ketentuan berikut.</p>
+                                <ul>
+                                    <li>Gunakan layanan hanya untuk tujuan yang sah.</li>
+                                    <li>Jaga keamanan akun, jangan bagikan kredensial.</li>
+                                    <li>Konten dilindungi hak cipta.</li>
+                                    <li>Kami tidak bertanggung jawab atas kerugian akibat penggunaan.</li>
+                                    <li>Ketentuan dapat berubah sewaktu-waktu.</li>
+                                </ul>
+                                <button type="button" class="btn btn-primary mb-2 d-grid w-100"
+                                    onclick="agreeTerms()">Setuju</button>
+                                <button type="button" class="btn btn-outline-secondary d-grid w-100"
+                                    data-bs-dismiss="offcanvas">Kembali</button>
+                            </div>
+                        </div> -->
+                        <!-- End Offcanvas -->
+                    </div>
+                </div>
+                <!-- Register Card -->
+            </div>
+        </div>
+    </div>
+
+    <!-- / Content -->
+    <script src="{{ url_for('static', filename='assets/vendor/libs/jquery/jquery.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/vendor/libs/popper/popper.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/vendor/js/bootstrap.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/vendor/js/menu.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+
+    <script>
+        function agreeTerms() {
+            document.getElementById('terms-conditions').checked = true;
+            var offcanvas = new bootstrap.Offcanvas(document.getElementById('offcanvasEnd'));
+            offcanvas.hide();
+        }
+    </script>
+</body>
+</html>

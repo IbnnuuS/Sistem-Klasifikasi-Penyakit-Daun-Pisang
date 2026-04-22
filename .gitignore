@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv/
+
+# Environment Variables
+.env
+.flaskenv
+
+# Flask & DB
+instance/
+.webassets-cache
+*.sqlite3
+
+# Uploads Folder
+static/uploads/
+*/*.pdf
+*.log
+
+# IDE & OS Specific
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Jupyter Notebook (just in case)
+.ipynb_checkpoints/

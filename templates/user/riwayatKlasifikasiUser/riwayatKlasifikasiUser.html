@@ -1,0 +1,67 @@
+{% extends "user/master.html" %}
+{% block title %}Riwayat Klasifikasi{% endblock %}
+
+{% block content %}
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="pagetitle mb-4">
+    <h1>Riwayat Klasifikasi</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+        <li class="breadcrumb-item active">Riwayat Klasifikasi</li>
+      </ol>
+    </nav>
+  </div>
+
+  <div class="row">
+    {% if data.items %}
+      {% for item in data.items %}
+      <div class="col-6 col-md-4 col-lg-2 mb-4">
+        <div class="card h-100 shadow-sm">
+          <img src="{{ url_for('static', filename='uploads/' ~ item.gambar) }}" 
+               class="card-img-top" alt="Gambar Hasil Klasifikasi" style="height:150px; object-fit:cover;">
+          <div class="card-body d-flex flex-column p-2">
+            <h6 class="card-title text-truncate">{{ item.hasil }}</h6>
+            <p class="card-text small mb-2">
+              <strong>Akurasi:</strong> {{ "%.2f"|format(item.probabilitas) }}% <br>
+              <strong>Tgl:</strong> {{ item.tgl_klasifikasi.strftime("%d-%m-%Y") }}
+            </p>
+            <form method="POST" action="{{ url_for('hapus_klasifikasi', id=item.id) }}" 
+                  onsubmit="return confirm('Yakin ingin menghapus hasil klasifikasi ini?');" class="mt-auto">
+              <button type="submit" class="btn btn-sm btn-danger w-100">Hapus</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="col-12">
+        <div class="alert alert-info">Belum ada riwayat klasifikasi.</div>
+      </div>
+    {% endif %}
+  </div>
+
+    <!-- Pagination -->
+  <nav aria-label="Page navigation example">
+    <ul class="pagination justify-content-center">
+      <li class="page-item {% if not data.has_prev %}disabled{% endif %}">
+        <a class="page-link" href="{{ url_for('riwayat', page=data.prev_num if data.has_prev else 1) }}">
+          Previous
+        </a>
+      </li>
+
+      {% for page_num in range(1, data.pages + 1) %}
+        <li class="page-item {% if data.page == page_num %}active{% endif %}">
+          <a class="page-link" href="{{ url_for('riwayat', page=page_num) }}">{{ page_num }}</a>
+        </li>
+      {% endfor %}
+
+      <li class="page-item {% if not data.has_next %}disabled{% endif %}">
+        <a class="page-link" href="{{ url_for('riwayat', page=data.next_num if data.has_next else data.pages) }}">
+          Next
+        </a>
+      </li>
+    </ul>
+  </nav>
+</div>
+{% endblock %}

@@ -1,0 +1,221 @@
+{% extends "user/master.html" %}
+{% block title %}Klasifikasi{% endblock %}
+
+{% block content %}
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="row">
+    <div class="col-lg-10 mb-4 mx-auto">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title text-center">Klasifikasi Penyakit Daun Pisang</h5>
+
+          <!-- Alert Flask -->
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                  {{ message }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+
+          {% if not selesai %}
+          <!-- Nav Tabs -->
+          <ul class="nav nav-tabs nav-tabs-bordered" id="borderedTab" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="upload-tab" data-bs-toggle="tab" 
+                      data-bs-target="#bordered-upload" type="button" role="tab" 
+                      aria-controls="bordered-upload" aria-selected="true">
+                📂 Upload File
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="camera-tab" data-bs-toggle="tab" 
+                      data-bs-target="#bordered-camera" type="button" role="tab" 
+                      aria-controls="bordered-camera" aria-selected="false">
+                📷 Foto Kamera
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content pt-3" id="borderedTabContent">
+            <!-- Tab Upload File -->
+            <div class="tab-pane fade show active" id="bordered-upload" role="tabpanel" aria-labelledby="upload-tab">
+              <form method="POST" enctype="multipart/form-data">
+                <div class="mb-3">
+                  <label for="formFile" class="form-label">Pilih Gambar</label>
+                <input class="form-control" type="file" name="gambar" id="formFile" accept=".jpg,.jpeg,.png" required onchange="cekUkuranFile(this)">
+                <small class="text-muted">Maksimal ukuran file: 20 MB</small>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                  <span id="btn-text">Klasifikasi</span>
+                  <div id="spinner" class="spinner-border spinner-border-sm d-none" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                </button>
+              </form>
+            </div>
+
+            <!-- Tab Kamera -->
+            <div class="tab-pane fade" id="bordered-camera" role="tabpanel" aria-labelledby="camera-tab">
+              <form method="POST" enctype="multipart/form-data" id="cameraForm">
+                <div class="mb-3 text-center">
+                  <!-- Video Kamera -->
+                  <div id="video-container">
+                    <video id="video" autoplay playsinline
+                          class="img-fluid rounded shadow-sm mb-2"
+                          style="max-width:100%; height:auto;"></video>
+                    <br>
+                    <button type="button" id="btn-take-photo" class="btn btn-secondary w-100" onclick="takePhoto()">📸 Ambil Foto</button>
+                  </div>
+
+                  <!-- Preview Foto -->
+                  <div id="preview-container" style="display:none;">
+                    <h6 class="mb-2">Preview Foto:</h6>
+                    <img id="preview-img" src="" class="img-fluid rounded shadow-sm mb-2 w-100" alt="Hasil Foto">
+                    <div class="d-flex gap-2 justify-content-center">
+                      <button type="button" class="btn btn-warning flex-fill" onclick="retakePhoto()">🔄 Ambil Ulang</button>
+                      <button type="submit" class="btn btn-primary flex-fill">
+                        <span id="btn-text-camera">Klasifikasi</span>
+                        <div id="spinner-camera" class="spinner-border spinner-border-sm d-none" role="status">
+                          <span class="visually-hidden">Loading...</span>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+
+                  <canvas id="canvas" style="display:none;"></canvas>
+                  <input type="file" name="gambar" id="cameraFile" style="display:none;" required>
+                </div>
+              </form>
+            </div>
+          </div>
+          {% else %}
+          <!-- Hasil Klasifikasi -->
+          <div class="row mt-4">
+            <div class="col-md-6">
+              <div class="d-flex justify-content-center">
+                <img src="{{ url_for('static', filename='uploads/' + gambar) }}" 
+                     class="img-fluid rounded shadow-sm" alt="Hasil Gambar" style="max-width:100%; height:auto;">
+              </div>
+            </div>
+            <div class="col-md-6 d-flex flex-column justify-content-center align-items-center text-center mt-3 mt-md-0">
+                <h4 class="pt-md-0 pt-4">Hasil Klasifikasi</h4>
+                <div class="text-start w-100">
+                    <p><strong>Kelas:</strong> {{ hasil }}</p>
+                    <p><strong>Akurasi:</strong> {{ probabilitas }}%</p>
+                    <p><strong>Tanggal:</strong> {{ tgl }}</p>
+                </div>
+                <a href="{{ url_for('klasifikasi') }}" class="btn btn-warning mt-2">Klasifikasi Ulang</a>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Cek ukuran file (maksimal 20 MB)
+  function cekUkuranFile(input) {
+  const file = input.files[0];
+  if (file && file.size > 20 * 1024 * 1024) {
+    alert("Ukuran file terlalu besar! Maksimal 20 MB.");
+    input.value = ""; // reset input
+  }
+}
+
+  // Spinner
+  document.querySelectorAll("form").forEach(form => {
+    form.addEventListener("submit", () => {
+      if (form.querySelector("#btn-text")) {
+        document.getElementById("btn-text").classList.add("d-none");
+        document.getElementById("spinner").classList.remove("d-none");
+      }
+      if (form.querySelector("#btn-text-camera")) {
+        document.getElementById("btn-text-camera").classList.add("d-none");
+        document.getElementById("spinner-camera").classList.remove("d-none");
+      }
+    });
+  });
+
+  // Kamera
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+  const context = canvas.getContext('2d');
+  const videoContainer = document.getElementById('video-container');
+  const previewContainer = document.getElementById('preview-container');
+  const previewImg = document.getElementById('preview-img');
+
+  let stream = null;
+
+  //Nyalakan kamera (kamera belakang HP)
+  async function startCamera() {
+    if (!stream) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" }
+        });
+        video.srcObject = stream;
+      } catch (err) {
+        console.error("Tidak bisa akses kamera:", err);
+        alert("Gagal mengakses kamera. Pastikan izin kamera sudah diberikan di browser HP Anda.");
+      }
+    }
+  }
+
+  // Matikan kamera
+  function stopCamera() {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      stream = null;
+    }
+  }
+
+  // Ambil foto (hasil sama dengan preview: horizontal flip)
+function takePhoto() {
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  //HAPUS flip
+  context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  canvas.toBlob(blob => {
+    const file = new File([blob], "photo.jpg", { type: "image/jpeg" });
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    document.getElementById("cameraFile").files = dt.files;
+
+    // tampilkan preview
+    previewImg.src = URL.createObjectURL(blob);
+    videoContainer.style.display = "none";
+    previewContainer.style.display = "block";
+    stopCamera();
+  }, "image/jpeg", 0.95);
+}
+
+
+  // Ambil ulang foto
+  function retakePhoto() {
+    previewContainer.style.display = "none";
+    videoContainer.style.display = "block";
+    document.getElementById("cameraFile").value = "";
+    startCamera();
+  }
+
+  // Event Bootstrap: aktifkan kamera hanya saat tab kamera dibuka
+  const cameraTab = document.getElementById('camera-tab');
+  const uploadTab = document.getElementById('upload-tab');
+
+  cameraTab.addEventListener('shown.bs.tab', () => {
+    startCamera();
+  });
+
+  uploadTab.addEventListener('shown.bs.tab', () => {
+    stopCamera();
+  });
+</script>
+{% endblock %}
